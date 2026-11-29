@@ -1,0 +1,88 @@
+name: Integrate approved Markdown articles
+
+on:
+  push:
+    branches:
+      - feature/markdown-article-integration
+
+permissions:
+  contents: write
+
+jobs:
+  integrate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Add Markdown article loader
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('src/data/articles.ts')
+          s = p.read_text()
+          if "./markdownArticles" not in s:
+              s = s.replace("import type { Article } from '@/components/ArticleBlock';", "import type { Article } from '@/components/ArticleBlock';\\nimport { markdownArticles } from './markdownArticles';")
+          s = s.replace('export const sampleArticles: Article[] = [', 'export const sampleArticles: Article[] = [...markdownArticles,', 1)
+          p.write_text(s)
+          Path('src/data/markdownArticles.ts').write_text(r'''import type { Article } from '@/components/ArticleBlock';
+
+const files = import.meta.glob('/content/articles/*.article.md', {
+  eager: true,
+  query: '?raw',
+  import: 'default',
+}) as Record<string, string>;
+
+function parseList(value: string | undefined): string[] | undefined {
+  if (!value) return undefined;
+  const parsed = value.split(',').map((item) => item.trim()).filter(Boolean);
+  return parsed.length ? parsed : undefined;
+}
+
+function parseArticle(path: string, raw: string): Article | undefined {
+  const parts = raw.split(/^---\\s*$/m);
+  if (parts.length < 3) return undefined;
+  const metadata = Object.fromEntries(
+    parts[1].split('\\n')
+      .map((line) => line.match(/^([A-Za-z][\\w-]*):\\s*(.*)$/))
+      .filter((match): match is RegExpMatchArray => Boolean(match))
+      .map((match) => [match[1], match[2].trim().replace(/^['\"]|['\"]$/g, '')]),
+  );
+  if (!metadata.title || !metadata.section || !metadata.date) return undefined;
+  if (metadata.section !== 'Accounting' && metadata.section !== 'Finance') return undefined;
+  const body = parts.slice(2).join('---').trim();
+  const excerptLines = body.split(/\\n\\s*\\n/).map((paragraph) => paragraph.trim()).filter(Boolean).slice(0, 5);
+  const filename = path.split('/').pop()?.replace(/\\.article\\.md$/, '') || 'article';
+  return {
+    id: metadata.id || filename,
+    section: metadata.section,
+    title: metadata.title,
+    author: metadata.author || 'Finance Team',
+    date: metadata.date,
+    tags: parseList(metadata.tags),
+    body,
+    excerptLines,
+    related: parseList(metadata.related),
+  };
+}
+
+export const markdownArticles: Article[] = Object.entries(files)
+  .map(([path, raw]) => parseArticle(path, raw))
+  .filter((article): article is Article => Boolean(article));
+''')
+          Path('content/articles').mkdir(parents=True, exist_ok=True)
+          Path('content/articles/README.md').write_text('''# Approved articles\n\nHermes should create approved website articles as `*.article.md` files in this folder.\n\nRequired front matter:\n\n```yaml\n---\nid: unique-slug\nsection: Finance\ntitle: Article title\nauthor: Author name\ndate: 2026-11-29\ntags: Tag one, Tag two\nrelated: existing-article-id\n---\n```\n\nOnly files merged into `main` are published.\n''')
+          PY
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - name: Commit generated integration
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/articles.ts src/data/markdownArticles.ts content/articles/README.md
+          git diff --cached --quiet || git commit -m "feat: load approved markdown articles"
+          git push
