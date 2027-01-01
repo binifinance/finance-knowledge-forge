@@ -21,6 +21,21 @@ const navigationItems: NavigationItem[] = [
     href: "/finance", 
     subitems: ["FX & rates", "Inflation & CPI", "Purchasing Index", "Sentiment & Surveys"] 
   },
+  { 
+    label: "AI", 
+    href: "/ai", 
+    subitems: ["Agents & Automation", "Models & Reasoning", "AI Infrastructure", "Applied AI"] 
+  },
+  { 
+    label: "Semiconductors", 
+    href: "/semiconductors", 
+    subitems: ["Compute & GPUs", "Foundries & Lithography", "Memory & HBM", "Power & Supply Chain"] 
+  },
+  { 
+    label: "DeFi", 
+    href: "/defi", 
+    subitems: ["Lending & TVL", "DEX & Perpetuals", "Tokenized Stocks", "Stablecoins"] 
+  },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" }
 ];
@@ -77,14 +92,14 @@ export function Navigation() {
       {/* Navigation Sidebar */}
       <nav 
         className={cn(
-          "fixed left-0 top-0 h-full w-[260px] border-r border-nav-border z-40 transform transition-transform duration-200 ease-in-out custom-scrollbar overflow-y-auto",
+          "fixed left-0 top-0 h-full w-[260px] flex flex-col border-r border-nav-border z-40 transform transition-transform duration-200 ease-in-out custom-scrollbar overflow-y-auto",
           isMobileMenuOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         )}
         style={{
           backgroundColor: '#0B2545'
         }}
       >
-        <div className="p-6">
+        <div className="p-6 flex-1">
           {/* Logo/Brand */}
           <div className="mb-8">
             <h1 className="text-xl font-bold text-white">
@@ -153,7 +168,7 @@ export function Navigation() {
 
         {/* Footer in Navigation */}
         <div 
-          className="absolute bottom-0 left-0 right-0 p-6 border-t border-nav-border"
+          className="mt-auto p-6 border-t border-nav-border"
           style={{
             backgroundColor: '#0B2545'
           }}

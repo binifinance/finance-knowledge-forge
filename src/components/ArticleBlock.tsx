@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { ChevronDown, Share, Bookmark, BookmarkCheck, Calendar, User, Tag } from 'lucide-react';
 
+export type ArticleSection = 'Accounting' | 'Finance' | 'AI' | 'Semiconductors' | 'DeFi';
+
 export interface Article {
   id: string;
-  section: 'Accounting' | 'Finance';
+  section: ArticleSection;
   title: string;
   author: string;
   date: string;

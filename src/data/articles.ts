@@ -1,4 +1,4 @@
-import type { Article } from '@/components/ArticleBlock';
+import type { Article, ArticleSection } from '@/components/ArticleBlock';
 
 export const sampleArticles: Article[] = [
   {
@@ -199,7 +199,7 @@ International trade implications arise when purchasing power differentials creat
   }
 ];
 
-export const getArticlesBySection = (section: 'Accounting' | 'Finance') => {
+export const getArticlesBySection = (section: ArticleSection) => {
   return sampleArticles.filter(article => article.section === section);
 };
 

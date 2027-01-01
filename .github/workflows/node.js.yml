@@ -33,9 +33,12 @@ jobs:
         run: npm ci
 
       - name: Build project
-        run: npm run build
+        run: |
+          cp index.template.html index.html
+          npm run build
 
       - name: Deploy built files to root
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           # Remove old built files from root (keep source files)
           find . -maxdepth 1 -name "*.html" -not -name "index.html" -delete 2>/dev/null || true
