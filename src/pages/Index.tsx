@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { Navigation } from '@/components/Navigation';
-import { ArticleBlock, type Article } from '@/components/ArticleBlock';
+import { ArticleBlock, type Article, type ArticleSection } from '@/components/ArticleBlock';
 import { ArticleModal } from '@/components/ArticleModal';
 import { sampleArticles, getRelatedArticles } from '@/data/articles';
 import { Search, Filter } from 'lucide-react';
 const Index = () => {
   const [selectedArticle, setSelectedArticle] = useState<Article | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
-  const [filterSection, setFilterSection] = useState<'All' | 'Accounting' | 'Finance'>('All');
+  const [filterSection, setFilterSection] = useState<'All' | ArticleSection>('All');
   const filteredArticles = sampleArticles.filter(article => {
     const matchesSearch = searchTerm === '' || article.title.toLowerCase().includes(searchTerm.toLowerCase()) || article.body.toLowerCase().includes(searchTerm.toLowerCase()) || article.tags?.some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()));
     const matchesFilter = filterSection === 'All' || article.section === filterSection;
@@ -30,7 +30,7 @@ const Index = () => {
             <div className="mb-4">
               <h1 className="text-3xl font-bold text-foreground">World of Finance!</h1>
               <p className="text-muted-foreground mt-1">
-                Complete knowledge hub covering accounting implications and financial developments
+                Complete knowledge hub covering accounting, finance, AI, semiconductors, and DeFi
               </p>
             </div>
             
@@ -43,10 +43,13 @@ const Index = () => {
               
               <div className="relative">
                 <Filter size={20} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" />
-                <select value={filterSection} onChange={e => setFilterSection(e.target.value as 'All' | 'Accounting' | 'Finance')} className="pl-10 pr-8 py-2.5 bg-input border border-border rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent appearance-none cursor-pointer">
+                <select value={filterSection} onChange={e => setFilterSection(e.target.value as 'All' | ArticleSection)} className="pl-10 pr-8 py-2.5 bg-input border border-border rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent appearance-none cursor-pointer">
                   <option value="All">All Sections</option>
                   <option value="Accounting">Accounting</option>
                   <option value="Finance">Finance</option>
+                  <option value="AI">AI</option>
+                  <option value="Semiconductors">Semiconductors</option>
+                  <option value="DeFi">DeFi</option>
                 </select>
               </div>
             </div>
