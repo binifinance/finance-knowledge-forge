@@ -1,6 +1,8 @@
 import type { Article, ArticleSection } from '@/components/ArticleBlock';
+import { markdownArticles } from './markdownArticles';
 
 export const sampleArticles: Article[] = [
+  ...markdownArticles,
   {
     id: "treasury-management-accounting-impacts",
     section: "Accounting",
